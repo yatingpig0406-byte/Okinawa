@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>沖繩 4 日小旅行</title>
-<meta name="claude:search" content="沖繩四天三夜旅遊行程網站，2027年1月17日至20日。可看航班、每日行程時間軸、旅伴共同記帳與分帳、行前準備清單。可愛手繪風，米色加粉紅圓角卡片，手機優先。">
+<meta name="claude:search" content="沖繩四天三夜旅遊行程網站，2027年1月17日至20日。可看航班、每日行程時間軸、旅伴共同記帳與分帳（消費自動掛到行程、改行程時跟著移動）、行前準備清單。可愛手繪風，米色加粉紅圓角卡片，手機優先。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap">
 <style>
@@ -66,6 +66,8 @@ nav button{flex:1;background:none;border:0;font:inherit;font-size:12px;color:var
 nav button span{display:block;font-size:22px}
 nav button.on{color:var(--deep);font-weight:700}
 .note{font-size:13px;color:var(--soft)}
+.lx{font-size:13px;color:var(--soft);margin:4px 0;padding:4px 8px;background:var(--bg);border-radius:12px}
+.lx b{color:var(--deep)}
 </style>
 </head>
 <body>
@@ -89,7 +91,7 @@ nav button.on{color:var(--deep);font-weight:700}
 <button class="go" id="etog" style="width:100%">✏️ 編輯行程</button>
 <div class="card" id="eform" hidden><h3 id="eft">新增行程</h3><div class="f">
 <input id="ft" placeholder="時間（例 10:00）"><select id="fg"><option value="bus">🚌 公車</option><option value="taxi">🚕 計程車</option><option value="walk">🚶 步行</option><option value="car">🚗 自駕包車</option></select>
-<input class="w" id="fp" placeholder="景點／行程名稱"><input class="w" id="fs" placeholder="預計停留（例 90 分鐘）"><input class="w" id="fn" placeholder="備註（門票、提醒…）">
+<select class="w" id="fd"><option value="0">1/17（日）Day 1</option><option value="1">1/18（一）Day 2</option><option value="2">1/19（二）Day 3</option><option value="3">1/20（三）Day 4</option></select><input class="w" id="fp" placeholder="景點／行程名稱"><input class="w" id="fs" placeholder="預計停留（例 90 分鐘）"><input class="w" id="fn" placeholder="備註（門票、提醒…）">
 <textarea class="w" id="fl" rows="3" placeholder="景點清單，一行一個（可不填）" style="font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px"></textarea>
 <button class="go" id="fok">儲存</button><button class="go" id="fno" style="background:var(--soft);border-color:var(--soft)">取消</button></div></div>
 <div class="strip" id="strip"></div>
@@ -101,20 +103,23 @@ nav button.on{color:var(--deep);font-weight:700}
 <section id="p2" hidden>
 <div class="card"><h3>👯 旅伴</h3><div id="mems"></div>
 <div class="f" style="margin-top:6px"><input id="mn" placeholder="輸入旅伴名字" maxlength="12"><button class="go" id="ma">加入</button></div>
-<div class="f" style="margin-top:8px;align-items:center"><span>匯率 1 日圓 =</span><input id="rate" type="number" step="0.001" inputmode="decimal"></div><div class="note">單位：台幣，可自行調整</div></div>
+<div class="f" style="margin-top:8px;align-items:center"><span>匯率 1 日圓 =</span><input id="rate" type="number" step="0.001" inputmode="decimal"></div><div class="note" id="rn">單位：台幣，可自行調整（手動改過就不會被自動覆蓋）</div><button class="go" id="rr" style="margin-top:6px">🔄 自動更新匯率</button></div>
 <div class="card"><h3>✏️ 新增花費</h3>
 <div class="f">
 <input id="ed" type="date" min="2027-01-17" max="2027-01-20" value="2027-01-17">
 <select id="ec"><option>🍜 餐飲</option><option>🚗 交通</option><option>🛍️ 購物</option><option>🏨 住宿</option><option>🎟️ 門票</option><option>✨ 其他</option></select>
-<input class="w" id="ei" placeholder="項目（例：阿古豬午餐）">
+<select class="w" id="ek"></select><input class="w" id="ei" placeholder="項目（例：阿古豬午餐）">
 <input id="ea" type="number" inputmode="decimal" placeholder="金額">
 <select id="eu"><option>JPY</option><option>TWD</option></select>
 <select class="w" id="ep"></select>
-<button class="go w" id="eadd">記一筆</button></div></div>
-<div class="sum"><div><small>總花費（台幣）</small><b id="tt">0</b></div><div><small>日圓合計</small><b id="tj">0</b></div></div>
+<div class="w note">分攤對象（預設全員平均分）</div><div class="w" id="esp"></div><button class="go w" id="eadd">記一筆</button></div></div>
+<div class="f" style="align-items:center;margin-top:8px"><span>📐 金額顯示幣別</span><select id="dsp"><option value="TWD">台幣 NT$</option><option value="JPY">日圓 ¥</option></select></div>
+<div class="sum"><div><small id="tl1">總花費（台幣）</small><b id="tt">0</b></div><div><small id="tl2">日圓合計</small><b id="tj">0</b></div></div>
+<div class="card"><h3>📅 每日花費</h3><div id="days"></div></div>
 <div class="card"><h3>📊 分類統計</h3><div id="cats"></div></div>
-<div class="card"><h3>🤝 分帳結算（平均分攤）</h3><div class="f" style="align-items:center;margin-bottom:6px"><span>結算幣別</span><select id="sc"><option value="TWD">台幣 NT$</option><option value="JPY">日圓 ¥</option></select></div><div id="split"></div><p class="note">日圓與台幣之間依上方匯率換算</p></div>
-<div class="card"><h3>🔄 和旅伴同步</h3><p class="note">這版資料存在各自手機。按「複製我的資料」傳給旅伴（LINE 貼上即可），對方貼進下方框框按「合併匯入」，花費就會合併，不會重複。</p>
+<div class="card"><h3>🤝 分帳結算（平均分攤）</h3><div id="split"></div></div>
+<div class="card" id="cloud"></div>
+<div class="card"><h3>🔄 手動同步（備用）</h3><p class="note">這版資料存在各自手機。按「複製我的資料」傳給旅伴（LINE 貼上即可），對方貼進下方框框按「合併匯入」，花費就會合併，不會重複。</p>
 <textarea id="bk" rows="3" style="width:100%;font:inherit;font-size:12px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px" placeholder="在這裡貼上旅伴的資料"></textarea>
 <div class="f" style="margin-top:6px"><button class="go" id="bx">複製我的資料</button><button class="go" id="bi">合併匯入</button></div><p class="note" id="bm"></p></div>
 <div class="card"><h3>🧾 明細</h3><div id="exs"></div></div>
@@ -165,8 +170,55 @@ var S={members:[],rate:0.21,hotel:'',tags:{},extra:[]},C={},E=[],db=null,day=0;
 var CATS=['🍜 餐飲','🚗 交通','🛍️ 購物','🏨 住宿','🎟️ 門票','✨ 其他'];
 
 function ls(k,v){try{if(v===undefined){var r=localStorage.getItem('okn'+k);return r?JSON.parse(r):null}localStorage.setItem('okn'+k,JSON.stringify(v))}catch(e){return null}}
-function saveS(){ls('S',S)}
+function saveS(){ls('S',S);pushS()}
 function saveC(){ls('C',C)}
+/* ===== 雲端同步（Firebase Firestore）===== */
+var FIREBASE_CONFIG={apiKey:"AIzaSyDyn9mzZeZ5l4Oc8YNfsy8avzMIhS_CZgo",authDomain:"okinawa-3fd93.firebaseapp.com",projectId:"okinawa-3fd93",storageBucket:"okinawa-3fd93.firebasestorage.app",messagingSenderId:"664434626962",appId:"1:664434626962:web:f954180828c4f9d158b14b"};
+var FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+var cloud=null,tripId=null,unsubs=[],lastMsg='';
+var SYNCK=['members','rate','rateManual','rateAt','hotel','tags','extra','plan'];
+function cfgOK(){return !!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId)}
+function loadScript(u){return new Promise(function(res,rej){var t=document.createElement('script');t.src=u;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
+function cloudState(){var o={};SYNCK.forEach(function(k){if(S[k]!==undefined)o[k]=S[k]});return JSON.stringify(o)}
+function pushS(){if(cloud)cloud.trip.set({s:cloudState(),ts:Date.now()}).catch(function(){})}
+function cx(e){if(cloud&&e&&e.id)cloud.exp.doc(e.id).set(JSON.parse(JSON.stringify(e))).catch(function(){})}
+function rCloud(msg){if(msg!==undefined)lastMsg=msg;var h='<h3>☁️ 自動同步</h3>';
+if(!cfgOK())h+='<p class="note">尚未啟用雲端。完成 Firebase 設定後，這裡就能開啟自動同步。</p>';
+else if(!tripId)h+='<p class="note">開啟後，行程、消費、旅伴會即時同步給所有拿到連結的人，離線時也能用，連線後自動補上。</p><button class="go" id="cgo" style="width:100%">☁️ 開啟自動同步</button>';
+else{var link=location.origin+location.pathname+'?t='+tripId;h+='<p class="note">'+esc(lastMsg||'連線中…')+'</p><input id="clk" readonly value="'+esc(link)+'" style="width:100%"><div class="f" style="margin-top:6px"><button class="go" id="ccp">複製連結給旅伴</button><button class="go" id="cleave" style="background:var(--soft);border-color:var(--soft)">離開同步</button></div><p class="note">拿到連結的人都能看和修改，請只傳給旅伴。</p>'}
+$('#cloud').innerHTML=h}
+function applyRemote(snap){if(!snap.exists){rCloud('找不到這個共用行程，請確認連結是否完整');return}
+var d=snap.data(),r={};try{r=JSON.parse(d.s)}catch(e){return}
+S.members=r.members||[];S.rate=r.rate||S.rate;S.rateManual=r.rateManual;S.rateAt=r.rateAt;S.hotel=r.hotel||'';S.tags=r.tags||{};S.extra=r.extra||[];S.plan=r.plan;
+ls('S',S);var typing=document.activeElement&&document.activeElement.id==='hn';if(!typing)rDay();rMem();rExp();rChk();
+rCloud(snap.metadata&&snap.metadata.fromCache?'📴 離線中，連線後會自動同步':'✅ 已同步')}
+function startSync(id,isNew){tripId=id;ls('trip',id);rCloud('連線中…');
+return loadScript(FBV+'firebase-app-compat.js').then(function(){return loadScript(FBV+'firebase-firestore-compat.js')}).then(function(){
+if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+var fs=firebase.firestore();try{fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
+var t=fs.collection('trips').doc(id);cloud={trip:t,exp:t.collection('expenses')};
+if(isNew){pushS();E.forEach(cx)}
+else if(E.length&&!ls('j_'+id)){ls('E_bak',E);if(confirm('這支手機有 '+E.length+' 筆還沒同步的消費，要一起上傳到共用行程嗎？\n（按「取消」會改用共用資料，這些舊消費不會合併）'))E.forEach(cx)}
+ls('j_'+id,1);
+unsubs.push(t.onSnapshot(applyRemote,function(){rCloud('沒有權限，請確認 Firestore 規則設定')}));
+unsubs.push(cloud.exp.onSnapshot(function(q){E=q.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});ls('E',E);rExp();rDay();rCloud(q.metadata.fromCache?'📴 離線中，連線後會自動同步':'✅ 已同步')},function(){}));
+$('#mode').textContent='☁️ 自動同步中';
+}).catch(function(){cloud=null;rCloud('無法連線雲端，目前先用本機資料')})}
+function dc(v){return S.disp==='JPY'?v/S.rate:v}
+function dm(v){return (S.disp==='JPY'?'¥ ':'NT$ ')+fmt(dc(v))}
+function dayDate(i){return '2027-01-'+(17+i)}
+function dayOf(d){var i=+String(d).slice(8)-17;return i>=0&&i<DAYS.length?i:-1}
+function loc(e){if(!e.iid)return null;for(var i=0;i<DAYS.length;i++){var a=items(i);for(var k=0;k<a.length;k++)if(a[k][0]===e.iid)return {day:i,it:a[k]}}return null}
+function eDate(e){var l=loc(e);return l?dayDate(l.day):e.date}
+function exLine(id){var ex=E.filter(function(e){var l=loc(e);return l&&l.it[0]===id}),t=0;ex.forEach(function(e){t+=toTWD(e)});
+return '<div class="lx">'+(ex.length?ex.map(function(e){return '💰 '+esc(e.item)+' '+fmt(e.amt)+' '+esc(e.cur)}).join('<br>')+'<br><b>小計 '+dm(t)+'</b>':'')+'<div><button class="ghost" data-a="ex" data-id="'+esc(id)+'">＋記帳</button></div></div>'}
+function dayTot(i){var t=0;E.forEach(function(e){if(eDate(e)===dayDate(i))t+=toTWD(e)});return t?'<span style="float:right;font-size:14px;color:var(--deep)">'+dm(t)+'</span>':''}
+function rSel(sel){var v=sel!==undefined?sel:$('#ek').value,i=dayOf($('#ed').value||''),o='<option value="">（不掛行程，只記日期）</option>';
+if(i>=0)o+=items(i).map(function(x){return '<option value="'+esc(x[0])+'">'+(x[1]?esc(x[1])+' ':'')+esc(x[3])+'</option>'}).join('');
+$('#ek').innerHTML=o;$('#ek').value=v}
+function gotoExp(id){var l=loc({iid:id});if(!l)return;go(2);$('#ed').value=dayDate(l.day);rSel(id);$('#ei').focus()}
+function fetchRate(force){if(!force&&(S.rateManual||(S.rateAt&&Date.now()-S.rateAt<864e5)))return;
+fetch('https://open.er-api.com/v6/latest/JPY').then(function(r){return r.json()}).then(function(j){if(j&&j.result==='success'&&j.rates&&j.rates.TWD){S.rate=+j.rates.TWD.toFixed(4);S.rateAt=Date.now();if(force)S.rateManual=false;saveS();rMem();rExp();rDay();$('#rn').textContent='已自動更新：1 日圓 = '+S.rate+' 台幣'}else if(force)$('#rn').textContent='取得匯率失敗，請手動輸入'}).catch(function(){if(force)$('#rn').textContent='取得匯率失敗，請手動輸入'})}
 
 function tabs(){var n=[['✈️','航班'],['🗓️','行程'],['💰','記帳'],['✅','行前']];
 $('#tabs').innerHTML=n.map(function(x,i){return '<button data-i="'+i+'"><span>'+x[0]+'</span>'+x[1]+'</button>'}).join('');
@@ -182,48 +234,55 @@ $('#strip').innerHTML=DAYS.map(function(x,i){return '<button class="chip'+(i===d
 $('#hotel').innerHTML='<h3>'+(D.stay?'🏨 今晚住宿':'🏨 退房後前往機場')+'</h3>'+(D.stay?'<input id="hn" style="width:100%" placeholder="填入飯店名稱" value="'+esc(S.hotel)+'">':'<span class="note">'+esc(D.t)+'・19:30 班機</span>');
 if(D.stay)$('#hn').onchange=function(){S.hotel=this.value;saveS()};
 $('#etog').textContent=edit?'✅ 完成編輯':'✏️ 編輯行程';
-$('#list').innerHTML='<h3 style="margin:8px 4px">'+esc(D.t)+'</h3>'+items(day).map(function(x,k){var tg=S.tags[x[0]]||x[2];var lab=TAGS.filter(function(t){return t[0]===tg})[0][1];
-return '<div class="it"><div class="tm">'+esc(x[1])+'</div><div class="bd"><button class="tag '+tg+'" data-id="'+x[0]+'">'+lab+'</button>'+(x[5]?'<span class="lbl">'+esc(x[5])+'</span>':'')+'<h4>'+esc(x[3])+'</h4>'+(x[4]?'<p class="meta">⏱ '+esc(x[4])+'</p>':'')+(x[7].length?'<ul>'+x[7].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'')+(x[6]?'<p class="meta">📝 '+esc(x[6])+'</p>':'')+(edit?'<div><button class="ghost" data-a="up" data-k="'+k+'">↑上移</button><button class="ghost" data-a="dn" data-k="'+k+'">↓下移</button><button class="ghost" data-a="ed" data-k="'+k+'">修改</button><button class="ghost" data-a="del" data-k="'+k+'">刪除</button></div>':'')+'</div></div>'}).join('')+(edit?'<button class="go" id="nadd" style="width:100%">＋ 新增行程</button>':'')}
-function openF(k){editing=k;var x=k<0?['','','taxi','','','','',[]]:items(day)[k];$('#eft').textContent=k<0?'新增行程':'修改行程';$('#ft').value=x[1];$('#fg').value=S.tags[x[0]]||x[2];$('#fp').value=x[3];$('#fs').value=x[4];$('#fn').value=x[6];$('#fl').value=x[7].join('\n');$('#eform').hidden=false;$('#eform').scrollIntoView()}
+$('#list').innerHTML='<h3 style="margin:8px 4px">'+esc(D.t)+dayTot(day)+'</h3>'+items(day).map(function(x,k){var tg=S.tags[x[0]]||x[2];var lab=TAGS.filter(function(t){return t[0]===tg})[0][1];
+return '<div class="it"><div class="tm">'+esc(x[1])+'</div><div class="bd"><button class="tag '+tg+'" data-id="'+x[0]+'">'+lab+'</button>'+(x[5]?'<span class="lbl">'+esc(x[5])+'</span>':'')+'<h4>'+esc(x[3])+'</h4>'+(x[4]?'<p class="meta">⏱ '+esc(x[4])+'</p>':'')+(x[7].length?'<ul>'+x[7].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>':'')+(x[6]?'<p class="meta">📝 '+esc(x[6])+'</p>':'')+exLine(x[0])+(edit?'<div><button class="ghost" data-a="up" data-k="'+k+'">↑上移</button><button class="ghost" data-a="dn" data-k="'+k+'">↓下移</button><button class="ghost" data-a="ed" data-k="'+k+'">修改</button><button class="ghost" data-a="del" data-k="'+k+'">刪除</button></div>':'')+'</div></div>'}).join('')+(edit?'<button class="go" id="nadd" style="width:100%">＋ 新增行程</button>':'')}
+function openF(k){editing=k;var x=k<0?['','','taxi','','','','',[]]:items(day)[k];$('#eft').textContent=k<0?'新增行程':'修改行程';$('#ft').value=x[1];$('#fg').value=S.tags[x[0]]||x[2];$('#fd').value=day;$('#fp').value=x[3];$('#fs').value=x[4];$('#fn').value=x[6];$('#fl').value=x[7].join('\n');$('#eform').hidden=false;$('#eform').scrollIntoView()}
 $('#etog').onclick=function(){edit=!edit;$('#eform').hidden=true;rDay()};
 $('#fno').onclick=function(){$('#eform').hidden=true};
 $('#fok').onclick=function(){var p=$('#fp').value.trim();if(!p)return;ensurePlan();var arr=S.plan[day],old=editing>=0?arr[editing]:null,id=old?old[0]:'n'+Date.now();delete S.tags[id];
 var it=[id,$('#ft').value.trim(),$('#fg').value,p,$('#fs').value.trim(),old?old[5]:'',$('#fn').value.trim(),$('#fl').value.split('\n').map(function(t){return t.trim()}).filter(Boolean)];
-if(old)arr[editing]=it;else arr.push(it);saveS();$('#eform').hidden=true;rDay()};
+var td=+$('#fd').value;if(old){if(td===day)arr[editing]=it;else{arr.splice(editing,1);S.plan[td].push(it)}}else S.plan[td].push(it);day=td;saveS();$('#eform').hidden=true;rDay();rExp()};
 $('#strip').onclick=function(e){var b=e.target.closest('.chip');if(b){day=+b.dataset.i;$('#eform').hidden=true;rDay()}};
 $('#list').onclick=function(e){var b=e.target.closest('button');if(!b)return;
 if(b.id==='nadd'){openF(-1);return}
 if(b.classList.contains('tag')){var id=b.dataset.id,cur=b.className.split(' ')[1],i=TAGS.map(function(t){return t[0]}).indexOf(cur);S.tags[id]=TAGS[(i+1)%4][0];saveS();rDay();return}
 var a=b.dataset.a,k=+b.dataset.k;if(!a)return;
+if(a==='ex'){gotoExp(b.dataset.id);return}
 if(a==='ed'){openF(k);return}
-if(a==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='確定刪除？';return}ensurePlan();S.plan[day].splice(k,1);saveS();rDay();return}
+if(a==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='確定刪除？';return}ensurePlan();var gid=S.plan[day][k][0];E.forEach(function(e){if(e.iid===gid){e.iid=null;e.date=dayDate(day);cx(e)}});ls('E',E);S.plan[day].splice(k,1);saveS();rDay();rExp();return}
 ensurePlan();var arr=S.plan[day],j=a==='up'?k-1:k+1;if(j<0||j>=arr.length)return;var t=arr[k];arr[k]=arr[j];arr[j]=t;saveS();rDay()};
 
 function toTWD(e){return e.cur==='JPY'?e.amt*S.rate:e.amt}
 function rMem(){$('#mems').innerHTML=S.members.length?S.members.map(function(m,i){return '<span class="mem">'+esc(m)+'<button class="ghost" data-i="'+i+'">✕</button></span>'}).join(''):'<span class="note">先加入旅伴名字，才能選「誰付的」</span>';
 var v=$('#ep').value;$('#ep').innerHTML=S.members.length?S.members.map(function(m){return '<option>'+esc(m)+'</option>'}).join(''):'<option value="">（請先加旅伴）</option>';if(v&&S.members.indexOf(v)>-1)$('#ep').value=v;
-if(document.activeElement!==$('#rate'))$('#rate').value=S.rate}
+if(document.activeElement!==$('#rate'))$('#rate').value=S.rate;
+var pv={};document.querySelectorAll('#esp input').forEach(function(c){pv[c.value]=c.checked});
+$('#esp').innerHTML=S.members.map(function(m){return '<label class="ck" style="display:inline-flex;border:0;padding:2px 10px 2px 0"><input type="checkbox" value="'+esc(m)+'"'+(pv[m]===false?'':' checked')+'><span>'+esc(m)+'</span></label>'}).join('')}
 function rExp(){var T=0,J=0,by={};E.forEach(function(e){var t=toTWD(e);T+=t;if(e.cur==='JPY')J+=e.amt;by[e.cat]=(by[e.cat]||0)+t});
-$('#tt').textContent=fmt(T);$('#tj').textContent=fmt(J);
-$('#cats').innerHTML=E.length?CATS.filter(function(c){return by[c]}).map(function(c){return '<div style="display:flex;justify-content:space-between"><span>'+c+'</span><b>NT$ '+fmt(by[c])+'</b></div><div class="bar"><i style="width:'+Math.round(by[c]/T*100)+'%"></i></div>'}).join(''):'<span class="note">還沒有花費，記第一筆吧</span>';
-$('#sc').value=S.splitCur||'TWD';var n=S.members.length,paid={};S.members.forEach(function(m){paid[m]=0});E.forEach(function(e){if(paid[e.payer]!==undefined)paid[e.payer]+=toTWD(e)});
-if(n<2||!E.length){$('#split').innerHTML='<span class="note">加入 2 位以上旅伴並記帳後，會自動算出誰該付給誰</span>'}else{var cu=S.splitCur||'TWD',f=cu==='JPY'?1/S.rate:1,L=cu==='JPY'?'¥ ':'NT$ ';S.members.forEach(function(m){paid[m]*=f});T*=f;var per=T/n,bal=S.members.map(function(m){return {m:m,b:paid[m]-per}}),h='<p class="note">每人平均 '+L+fmt(per)+'</p>'+bal.map(function(x){return '<div style="display:flex;justify-content:space-between"><span>'+esc(x.m)+'（已付 '+fmt(paid[x.m])+'）</span><b>'+(x.b>=0?'+':'')+fmt(x.b)+'</b></div>'}).join('');
+var jm=S.disp==='JPY';$('#tl1').textContent='總花費（'+(jm?'日圓':'台幣')+'）';$('#tl2').textContent=jm?'台幣合計':'日圓合計';$('#tt').textContent=fmt(dc(T));$('#tj').textContent=fmt(jm?T:J);$('#dsp').value=S.disp||'TWD';
+var dh='';DAYS.forEach(function(d,i){var t=0,u=0;E.forEach(function(e){if(eDate(e)===dayDate(i)){var v=toTWD(e);t+=v;if(!loc(e))u+=v}});dh+='<div style="display:flex;justify-content:space-between"><span>'+d.d+'（'+d.w+'）'+esc(d.t)+'</span><b>'+dm(t)+'</b></div>'+(u?'<div class="note">其中未掛行程 '+dm(u)+'</div>':'')});$('#days').innerHTML=dh;
+$('#cats').innerHTML=E.length?CATS.filter(function(c){return by[c]}).map(function(c){return '<div style="display:flex;justify-content:space-between"><span>'+c+'</span><b>'+dm(by[c])+'</b></div><div class="bar"><i style="width:'+Math.round(by[c]/T*100)+'%"></i></div>'}).join(''):'<span class="note">還沒有花費，記第一筆吧</span>';
+var n=S.members.length,paid={},owe={};S.members.forEach(function(m){paid[m]=0;owe[m]=0});E.forEach(function(e){var t=toTWD(e);if(paid[e.payer]!==undefined)paid[e.payer]+=t;var sp=(e.sp||[]).filter(function(m){return owe[m]!==undefined});if(!sp.length)sp=S.members;sp.forEach(function(m){owe[m]+=t/sp.length})});
+if(n<2||!E.length){$('#split').innerHTML='<span class="note">加入 2 位以上旅伴並記帳後，會自動算出誰該付給誰</span>'}else{var bal=S.members.map(function(m){return {m:m,b:paid[m]-owe[m]}}),h='<p class="note">依每筆花費選的分攤對象計算（沒特別選＝全員平均）・單位：'+(S.disp==='JPY'?'日圓':'台幣')+'</p>'+bal.map(function(x){return '<div style="display:flex;justify-content:space-between"><span>'+esc(x.m)+'（已付 '+fmt(dc(paid[x.m]))+'・應分攤 '+fmt(dc(owe[x.m]))+'）</span><b>'+(x.b>=0?'+':'')+fmt(dc(x.b))+'</b></div>'}).join('');
 var cr=bal.filter(function(x){return x.b>0.5}).sort(function(a,b){return b.b-a.b}),de=bal.filter(function(x){return x.b<-0.5}).map(function(x){return {m:x.m,b:-x.b}}).sort(function(a,b){return b.b-a.b}),tr=[],i=0,j=0;
-while(i<cr.length&&j<de.length){var a=Math.min(cr[i].b,de[j].b);tr.push('<div class="lbl" style="display:block;margin-top:6px">'+esc(de[j].m)+' ➜ '+esc(cr[i].m)+'　'+L+fmt(a)+'</div>');cr[i].b-=a;de[j].b-=a;if(cr[i].b<0.5)i++;if(de[j].b<0.5)j++}
+while(i<cr.length&&j<de.length){var a=Math.min(cr[i].b,de[j].b);tr.push('<div class="lbl" style="display:block;margin-top:6px">'+esc(de[j].m)+' ➜ '+esc(cr[i].m)+'　'+dm(a)+'</div>');cr[i].b-=a;de[j].b-=a;if(cr[i].b<0.5)i++;if(de[j].b<0.5)j++}
 $('#split').innerHTML=h+(tr.length?'<p style="margin:10px 0 0"><b>轉帳建議</b></p>'+tr.join(''):'<p><b>已經打平 🎉</b></p>')}
-var s=E.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0)});
-$('#exs').innerHTML=s.length?s.map(function(e){return '<div class="ex"><div><b>'+esc(e.item)+'</b><div class="note">'+esc(e.date.slice(5).replace('-','/'))+'・'+esc(e.cat)+'・'+esc(e.payer||'未指定')+'付</div></div><div style="text-align:right"><b>'+fmt(e.amt)+' '+esc(e.cur)+'</b><div><button class="ghost" data-id="'+esc(e.id)+'">刪除</button></div></div></div>'}).join(''):'<span class="note">尚無明細</span>'}
+var s=E.slice().sort(function(a,b){var da=eDate(a),dd=eDate(b);return da<dd?1:da>dd?-1:(b.ts||0)-(a.ts||0)});
+$('#exs').innerHTML=s.length?s.map(function(e){return '<div class="ex"><div><b>'+esc(e.item)+'</b><div class="note">'+esc(eDate(e).slice(5).replace('-','/'))+'・'+esc(e.cat)+(loc(e)?'・📍'+esc(loc(e).it[3]):'')+'・'+esc(e.payer||'未指定')+'付</div></div><div style="text-align:right"><b>'+fmt(e.amt)+' '+esc(e.cur)+'</b><div><button class="ghost" data-id="'+esc(e.id)+'">刪除</button></div></div></div>'}).join(''):'<span class="note">尚無明細</span>';rSel()}
 function rChk(){var all=CHK.concat(S.extra||[]);$('#chk').innerHTML=all.map(function(k){return '<label class="ck'+(C[k.id]?' done':'')+'"><input type="checkbox" data-id="'+esc(k.id)+'"'+(C[k.id]?' checked':'')+'><span>'+esc(k.t)+'</span></label>'}).join('')}
 
 $('#ma').onclick=function(){var v=$('#mn').value.trim();if(v&&S.members.indexOf(v)<0){S.members.push(v);$('#mn').value='';saveS();rMem();rExp()}};
 $('#mems').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.arm){S.members.splice(+b.dataset.i,1);saveS();rMem();rExp()}else{b.dataset.arm=1;b.textContent='確定？'}};
-$('#sc').onchange=function(){S.splitCur=this.value;saveS();rExp()};
-$('#rate').onchange=function(){var r=parseFloat(this.value);if(r>0){S.rate=r;saveS();rExp()}};
+$('#dsp').onchange=function(){S.disp=this.value;saveS();rExp();rDay()};
+$('#rate').onchange=function(){var r=parseFloat(this.value);if(r>0){S.rate=r;S.rateManual=true;saveS();rExp();rDay()}};
+$('#rr').onclick=function(){$('#rn').textContent='更新中…';fetchRate(true)};
+$('#ed').onchange=function(){rSel('')};
 $('#eadd').onclick=function(){var a=parseFloat($('#ea').value),it=$('#ei').value.trim();if(!(a>0)||!it)return;
-var o={date:$('#ed').value||'2027-01-17',item:it,cat:$('#ec').value,amt:a,cur:$('#eu').value,payer:$('#ep').value,ts:Date.now()};
-if(db)db.collection('expenses').add(o).catch(function(){});else{o.id='l'+o.ts;E.push(o);ls('E',E);rExp()}
-$('#ei').value='';$('#ea').value=''};
-$('#exs').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.arm){if(db)db.doc('expenses/'+b.dataset.id).delete().catch(function(){});else{E=E.filter(function(x){return x.id!==b.dataset.id});ls('E',E);rExp()}}else{b.dataset.arm=1;b.textContent='確定刪除？'}};
+var o={date:$('#ed').value||'2027-01-17',item:it,cat:$('#ec').value,amt:a,cur:$('#eu').value,payer:$('#ep').value,ts:Date.now()};var kv=$('#ek').value;if(kv){o.iid=kv;var l=loc(o);if(l)o.date=dayDate(l.day)}
+var sp=[].slice.call(document.querySelectorAll('#esp input:checked')).map(function(c){return c.value});if(S.members.length&&!sp.length){alert('請至少選一位分攤對象');return}if(sp.length&&sp.length<S.members.length)o.sp=sp;
+o.id='l'+o.ts;E.push(o);ls('E',E);cx(o);rExp()
+$('#ei').value='';$('#ea').value='';rDay()};
+$('#exs').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.arm){if(cloud)cloud.exp.doc(b.dataset.id).delete().catch(function(){});{E=E.filter(function(x){return x.id!==b.dataset.id});ls('E',E);rExp();rDay()}}else{b.dataset.arm=1;b.textContent='確定刪除？'}};
 $('#chk').onchange=function(e){var c=e.target;if(c.dataset.id){C[c.dataset.id]=c.checked;saveC();rChk()}};
 $('#ca').onclick=function(){var v=$('#cn').value.trim();if(!v)return;S.extra=(S.extra||[]).concat([{id:'x'+Date.now(),t:v}]);$('#cn').value='';saveS();rChk()};
 
@@ -234,9 +293,15 @@ $('#bi').onclick=function(){try{var d=JSON.parse($('#bk').value);var ids={};E.fo
 var m=(d.S&&d.S.members)||[];m.forEach(function(x){if(S.members.indexOf(x)<0)S.members.push(x)});
 if(d.S){if(!S.plan&&d.S.plan)S.plan=d.S.plan;if(!S.hotel&&d.S.hotel)S.hotel=d.S.hotel;S.extra=(S.extra||[]).concat((d.S.extra||[]).filter(function(x){return !(S.extra||[]).some(function(y){return y.id===x.id})}))}
 Object.keys(d.C||{}).forEach(function(k){if(d.C[k])C[k]=true});
-ls('S',S);ls('C',C);ls('E',E);rDay();rMem();rExp();rChk();$('#bk').value='';$('#bm').textContent='已合併 ✓'}catch(e){$('#bm').textContent='格式不對，請貼完整的資料'}};
+ls('S',S);ls('C',C);ls('E',E);if(cloud){pushS();E.forEach(cx)}rDay();rMem();rExp();rChk();$('#bk').value='';$('#bm').textContent='已合併 ✓'}catch(e){$('#bm').textContent='格式不對，請貼完整的資料'}};
 $('#mode').textContent='資料存在這支手機，用「記帳」頁的同步功能和旅伴合併';
-S=Object.assign(S,ls('S')||{});C=ls('C')||{};E=ls('E')||[];rDay();rMem();rExp();rChk();
+S=Object.assign(S,ls('S')||{});C=ls('C')||{};E=ls('E')||[];rDay();rMem();rExp();rChk();fetchRate();
+$('#cloud').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+if(b.id==='cgo'){var a=new Uint8Array(12);crypto.getRandomValues(a);var id=[].map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('');history.replaceState(null,'','?t='+id);startSync(id,true)}
+else if(b.id==='ccp'){var v=$('#clk').value;try{navigator.clipboard.writeText(v).then(function(){rCloud('連結已複製 ✓ 傳給旅伴就能一起用')},function(){$('#clk').select()})}catch(x){$('#clk').select()}}
+else if(b.id==='cleave'){if(!confirm('離開後這支手機不再同步，資料會留在本機。確定？'))return;unsubs.forEach(function(f){f()});unsubs=[];cloud=null;tripId=null;ls('trip','');history.replaceState(null,'',location.pathname);$('#mode').textContent='資料存在這支手機，用「記帳」頁的同步功能和旅伴合併';rCloud('')}};
+var qid=(location.search.match(/[?&]t=([A-Za-z0-9_-]{8,})/)||[])[1]||ls('trip');
+if(cfgOK()&&qid){startSync(qid,false)}else rCloud();
 </script>
 </body>
 </html>
